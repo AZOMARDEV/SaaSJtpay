@@ -1,42 +1,43 @@
-import { useSession, signOut } from 'next-auth/react';
-import Link from 'next/link';
+import Head from 'next/head';
+import Layout from '@/components/layout/Layout';
+import GymHero from '@/components/home/GymHero';
+import GymFeatures from '@/components/home/GymFeatures';
+import GymMemberships from '@/components/home/GymMemberships';
+import GymClasses from '@/components/home/GymClasses';
+import GymTestimonials from '@/components/home/GymTestimonials';
+import GymCTA from '@/components/home/GymCTA';
 
 export default function Home() {
-  const { data: session, status } = useSession();
-  const loading = status === 'loading';
-
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-8 rounded-lg border p-6 shadow-md text-center">
-        <h1 className="text-2xl font-bold">Next.js Auth Demo</h1>
+    <>
+      <Head>
+        <title>AtlasFit - Salle de Sport Premium au Maroc</title>
+        <meta
+          name="description"
+          content="AtlasFit est une salle de sport premium au Maroc offrant des équipements modernes, des coachs certifiés et des programmes d'entraînement personnalisés."
+        />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="icon" href="/favicon.ico" />
+      </Head>
+      <Layout>
+        {/* Hero Section */}
+        <GymHero />
 
-        {loading ? (
-          <div className="space-y-4">
-            <p>Loading...</p>
-          </div>
-        ) : session ? (
-          <div className="space-y-4">
-            <p>Signed in as <strong>{session.user?.email}</strong></p>
-            <p>Name: <strong>{session.user?.name}</strong></p>
-            <button
-              onClick={() => signOut()}
-              className="rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700"
-            >
-              Sign out
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            <p>You are not signed in</p>
-            <Link
-              href="/login"
-              className="inline-block rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-            >
-              Sign in
-            </Link>
-          </div>
-        )}
-      </div>
-    </div>
+        {/* Features Section */}
+        <GymFeatures />
+
+        {/* Classes Section */}
+        <GymClasses />
+
+        {/* Memberships Section */}
+        <GymMemberships />
+
+        {/* Testimonials Section */}
+        <GymTestimonials />
+
+        {/* CTA Section */}
+        <GymCTA />
+      </Layout>
+    </>
   );
 }
