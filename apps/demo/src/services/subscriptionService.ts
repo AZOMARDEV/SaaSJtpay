@@ -14,18 +14,19 @@ export const subscribeUser = async (
   userData: UserData,
   planName: string,
   price: number,
-  billingInterval: BillingInterval
+  billingInterval: BillingInterval,
+  baseUrl: string = typeof window !== 'undefined' ? window.location.origin : ''
 ): Promise<SubscriptionResponse> => {
   // Create a unique external ID (in a real app, this would be more sophisticated)
   const externalId = `user_${Date.now()}`;
-  
+
   // Map plan name to system subscription plan
   const systemPlan = planName.toLowerCase();
-  
+
   // Calculate end date (1 year from now)
   const endDate = new Date();
   endDate.setFullYear(endDate.getFullYear() + 1);
-  
+
   // Create subscription plan
   const subscriptionPlan: SubscriptionPlan = {
     externalId,
@@ -34,13 +35,13 @@ export const subscribeUser = async (
     price,
     billingInterval,
   };
-  
+
   // Create request payload
   const requestPayload: SubscriptionRequest = {
     user_data: userData,
     subscription_plan: subscriptionPlan,
   };
-  
+
   try {
     const response = await api.post<SubscriptionResponse>('/end-users/subscribe', requestPayload);
     return response.data;

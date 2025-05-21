@@ -66,12 +66,16 @@ export default function GymMemberships() {
         authProvider: 'email'
       };
 
+      // Get base URL for success/failure redirects
+      const baseUrl = window.location.origin;
+
       // Subscribe user to plan
       const response = await subscribeUser(
         userData,
         plan.name,
         plan.price[frequency],
-        getBillingInterval(frequency)
+        getBillingInterval(frequency),
+        baseUrl
       );
 
       // Redirect to payment URL
