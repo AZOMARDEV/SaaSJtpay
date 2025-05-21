@@ -1,9 +1,13 @@
 import { useState } from 'react';
+import { useRouter } from 'next/router';
+import { useSession } from 'next-auth/react';
 import Container from '../ui/Container';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
+import { subscribeUser } from '@/services/subscriptionService';
+import { BillingInterval } from '@/types/subscription';
 
-type BillingFrequency = 'monthly' | 'annually';
+type BillingFrequency = 'twominute' | 'halfhour' | 'daily';
 
 interface MembershipFeature {
   name: string;
@@ -14,8 +18,9 @@ interface MembershipPlan {
   name: string;
   description: string;
   price: {
-    monthly: number;
-    annually: number;
+    twominute: number;
+    halfhour: number;
+    daily: number;
   };
   features: MembershipFeature[];
   cta: string;
@@ -23,15 +28,72 @@ interface MembershipPlan {
 }
 
 export default function GymMemberships() {
-  const [frequency, setFrequency] = useState<BillingFrequency>('monthly');
+  const router = useRouter();
+  const { data: session } = useSession();
+  const [frequency, setFrequency] = useState<BillingFrequency>('twominute');
+  const [isLoading, setIsLoading] = useState<string | null>(null);
+
+  // Map BillingFrequency to BillingInterval enum
+  const getBillingInterval = (freq: BillingFrequency): BillingInterval => {
+    switch (freq) {
+      case 'twominute':
+        return BillingInterval.TWOMINUTE;
+      case 'halfhour':
+        return BillingInterval.HALFHOUR;
+      case 'daily':
+        return BillingInterval.DAILY;
+      default:
+        return BillingInterval.TWOMINUTE;
+    }
+  };
+
+  // Handle subscription
+  const handleSubscribe = async (plan: MembershipPlan) => {
+    // If user is not logged in, redirect to login page
+    if (!session) {
+      router.push('/login');
+      return;
+    }
+
+    try {
+      setIsLoading(plan.name);
+
+      // Create user data from session
+      const userData = {
+        externalId: session.user.id,
+        email: session.user.email || '',
+        username: session.user.name || '',
+        authProvider: 'email'
+      };
+
+      // Subscribe user to plan
+      const response = await subscribeUser(
+        userData,
+        plan.name,
+        plan.price[frequency],
+        getBillingInterval(frequency)
+      );
+
+      // Redirect to payment URL
+      if (response.url) {
+        window.location.href = response.url;
+      }
+    } catch (error) {
+      console.error('Error subscribing to plan:', error);
+      alert('Une erreur est survenue lors de la souscription. Veuillez réessayer.');
+    } finally {
+      setIsLoading(null);
+    }
+  };
 
   const plans: MembershipPlan[] = [
     {
       name: 'Basic',
       description: 'Idéal pour les débutants',
       price: {
-        monthly: 299,
-        annually: 249,
+        twominute: 10,
+        halfhour: 50,
+        daily: 299,
       },
       features: [
         { name: 'Accès à la salle de musculation', included: true },
@@ -48,8 +110,9 @@ export default function GymMemberships() {
       name: 'Premium',
       description: 'Notre formule la plus populaire',
       price: {
-        monthly: 499,
-        annually: 399,
+        twominute: 20,
+        halfhour: 100,
+        daily: 499,
       },
       features: [
         { name: 'Accès à la salle de musculation', included: true },
@@ -67,8 +130,9 @@ export default function GymMemberships() {
       name: 'Elite',
       description: 'Pour les sportifs exigeants',
       price: {
-        monthly: 799,
-        annually: 649,
+        twominute: 30,
+        halfhour: 150,
+        daily: 799,
       },
       features: [
         { name: 'Accès à la salle de musculation', included: true },
@@ -100,26 +164,33 @@ export default function GymMemberships() {
           <div className="relative flex rounded-lg bg-gray-100 p-1">
             <button
               type="button"
-              className={`relative w-32 rounded-md py-2 text-sm font-medium ${frequency === 'monthly'
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
+              className={`relative w-32 rounded-md py-2 text-sm font-medium ${frequency === 'twominute'
+                ? 'bg-white text-gray-900 shadow-sm'
+                : 'text-gray-500 hover:text-gray-700'
                 }`}
-              onClick={() => setFrequency('monthly')}
+              onClick={() => setFrequency('twominute')}
             >
-              Mensuel
+              2 Minutes
             </button>
             <button
               type="button"
-              className={`relative ml-0.5 w-32 rounded-md py-2 text-sm font-medium ${frequency === 'annually'
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
+              className={`relative ml-0.5 w-32 rounded-md py-2 text-sm font-medium ${frequency === 'halfhour'
+                ? 'bg-white text-gray-900 shadow-sm'
+                : 'text-gray-500 hover:text-gray-700'
                 }`}
-              onClick={() => setFrequency('annually')}
+              onClick={() => setFrequency('halfhour')}
             >
-              Annuel
-              <span className="absolute -right-2 -top-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-600">
-                -20%
-              </span>
+              30 Minutes
+            </button>
+            <button
+              type="button"
+              className={`relative ml-0.5 w-32 rounded-md py-2 text-sm font-medium ${frequency === 'daily'
+                ? 'bg-white text-gray-900 shadow-sm'
+                : 'text-gray-500 hover:text-gray-700'
+                }`}
+              onClick={() => setFrequency('daily')}
+            >
+              Journalier
             </button>
           </div>
         </div>
@@ -134,15 +205,12 @@ export default function GymMemberships() {
                   <p className="mt-2 text-gray-500">{plan.description}</p>
                   <p className="mt-8">
                     <span className="text-4xl font-bold tracking-tight text-gray-900">
-                      {frequency === 'monthly' ? plan.price.monthly : plan.price.annually} MAD
+                      {plan.price[frequency]} MAD
                     </span>
-                    <span className="text-base font-medium text-gray-500">/mois</span>
+                    <span className="text-base font-medium text-gray-500">
+                      {frequency === 'twominute' ? '/2min' : frequency === 'halfhour' ? '/30min' : '/jour'}
+                    </span>
                   </p>
-                  {frequency === 'annually' && (
-                    <p className="mt-1 text-sm text-red-600">
-                      ({plan.price.annually * 12} MAD/an)
-                    </p>
-                  )}
                   <ul className="mt-8 space-y-4">
                     {plan.features.map((feature) => (
                       <li key={feature.name} className="flex items-start">
@@ -189,11 +257,12 @@ export default function GymMemberships() {
                 </div>
                 <div className="mt-8">
                   <Button
-                    href="/register"
+                    onClick={() => handleSubscribe(plan)}
                     variant={plan.highlighted ? 'primary' : 'outline'}
                     className={`w-full justify-center ${plan.highlighted ? 'bg-red-600 hover:bg-red-700' : 'border-red-600 text-red-600 hover:bg-red-50'}`}
+                    disabled={isLoading !== null}
                   >
-                    {plan.cta}
+                    {isLoading === plan.name ? 'Chargement...' : plan.cta}
                   </Button>
                 </div>
               </Card>
