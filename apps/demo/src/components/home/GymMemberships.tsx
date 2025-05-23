@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useSession } from 'next-auth/react';
 import Container from '../ui/Container';
@@ -6,6 +6,7 @@ import Card from '../ui/Card';
 import Button from '../ui/Button';
 import { subscribeUser } from '@/services/subscriptionService';
 import { BillingInterval } from '@/types/subscription';
+import { usePaymentStatus } from '@/hooks/usePaymentStatus';
 
 type BillingFrequency = 'twominute' | 'halfhour' | 'daily';
 
@@ -32,6 +33,19 @@ export default function GymMemberships() {
   const { data: session } = useSession();
   const [frequency, setFrequency] = useState<BillingFrequency>('twominute');
   const [isLoading, setIsLoading] = useState<string | null>(null);
+  const [paymentReference, setPaymentReference] = useState<string | null>(null);
+
+  const { paymentStatus } = usePaymentStatus();
+
+  useEffect(() => {
+    if (paymentStatus === 'SUCCESS') {
+      const reference = paymentReference || localStorage.getItem('paymentReference');
+      router.push(`/payment/success?reference=${reference}`);
+    } else if (paymentStatus === 'FAILED') {
+      const reference = paymentReference || localStorage.getItem('paymentReference');
+      router.push(`/payment/failed?reference=${reference}`);
+    }
+  }, [paymentStatus, paymentReference, router]);
 
   // Map BillingFrequency to BillingInterval enum
   const getBillingInterval = (freq: BillingFrequency): BillingInterval => {

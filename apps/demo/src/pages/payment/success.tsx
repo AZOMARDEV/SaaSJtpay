@@ -9,21 +9,21 @@ import { useSession } from 'next-auth/react';
 export default function PaymentSuccess() {
   const router = useRouter();
   const { data: session } = useSession();
-  const [countdown, setCountdown] = useState(5);
-  
+  // const [countdown, setCountdown] = useState(5);
+
   // Get query parameters
   const { reference, amount, plan } = router.query;
-  
+
   // Redirect to home after countdown
-  useEffect(() => {
-    if (countdown > 0) {
-      const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
-      return () => clearTimeout(timer);
-    } else {
-      router.push('/');
-    }
-  }, [countdown, router]);
-  
+  // useEffect(() => {
+  //   if (countdown > 0) {
+  //     const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+  //     return () => clearTimeout(timer);
+  //   } else {
+  //     router.push('/');
+  //   }
+  // }, [countdown, router]);
+
   return (
     <>
       <Head>
@@ -55,15 +55,15 @@ export default function PaymentSuccess() {
                   </svg>
                 </div>
               </div>
-              
+
               <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
                 Paiement Réussi!
               </h1>
-              
+
               <p className="mt-4 text-lg text-gray-500">
                 Merci pour votre abonnement à AtlasFit. Votre paiement a été traité avec succès.
               </p>
-              
+
               {reference && (
                 <div className="mt-6 rounded-lg bg-white p-6 shadow-sm">
                   <h2 className="text-lg font-medium text-gray-900">Détails de la transaction</h2>
@@ -93,8 +93,8 @@ export default function PaymentSuccess() {
                   </dl>
                 </div>
               )}
-              
-              <div className="mt-8">
+
+              {/* <div className="mt-8">
                 <p className="text-sm text-gray-500">
                   Vous serez redirigé vers la page d'accueil dans {countdown} seconde{countdown !== 1 ? 's' : ''}.
                 </p>
@@ -106,7 +106,7 @@ export default function PaymentSuccess() {
                     Voir les abonnements
                   </Button>
                 </div>
-              </div>
+              </div> */}
             </div>
           </Container>
         </div>

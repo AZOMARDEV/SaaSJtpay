@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { BillingInterval, SubscriptionRequest, SubscriptionResponse, UserData, SubscriptionPlan } from '@/types/subscription';
+import { BillingInterval, SubscriptionRequest, SubscriptionResponse, UserData, SubscriptionPlan, RedirectUrls } from '@/types/subscription';
 
 // Create an axios instance with default config
 const api = axios.create({
@@ -17,13 +17,10 @@ export const subscribeUser = async (
   billingInterval: BillingInterval,
   baseUrl: string = typeof window !== 'undefined' ? window.location.origin : ''
 ): Promise<SubscriptionResponse> => {
-  // Create a unique external ID (in a real app, this would be more sophisticated)
   const externalId = `user_${Date.now()}`;
 
-  // Map plan name to system subscription plan
   const systemPlan = planName.toLowerCase();
 
-  // Calculate end date (1 year from now)
   const endDate = new Date();
   endDate.setFullYear(endDate.getFullYear() + 1);
 
@@ -36,10 +33,18 @@ export const subscribeUser = async (
     billingInterval,
   };
 
+  // Create redirect URLs
+  const redirectUrls: RedirectUrls = {
+    successUrl: `${baseUrl}/payment/success`,
+    failureUrl: `${baseUrl}/payment/failure`,
+    baseUrl,
+  };
+
   // Create request payload
   const requestPayload: SubscriptionRequest = {
     user_data: userData,
     subscription_plan: subscriptionPlan,
+    redirect_urls: redirectUrls,
   };
 
   try {

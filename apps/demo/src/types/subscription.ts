@@ -19,9 +19,16 @@ export interface SubscriptionPlan {
   billingInterval: BillingInterval;
 }
 
+export interface RedirectUrls {
+  successUrl: string;
+  failureUrl: string;
+  baseUrl: string;
+}
+
 export interface SubscriptionRequest {
   user_data: UserData;
   subscription_plan: SubscriptionPlan;
+  redirect_urls: RedirectUrls;
 }
 
 export interface SubscriptionResponse {
