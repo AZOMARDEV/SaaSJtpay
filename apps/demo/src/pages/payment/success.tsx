@@ -1,28 +1,13 @@
-import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 import Layout from '@/components/layout/Layout';
 import Container from '@/components/ui/Container';
-import Button from '@/components/ui/Button';
 import { useSession } from 'next-auth/react';
 
 export default function PaymentSuccess() {
   const router = useRouter();
   const { data: session } = useSession();
-  // const [countdown, setCountdown] = useState(5);
-
-  // Get query parameters
   const { reference, amount, plan } = router.query;
-
-  // Redirect to home after countdown
-  // useEffect(() => {
-  //   if (countdown > 0) {
-  //     const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
-  //     return () => clearTimeout(timer);
-  //   } else {
-  //     router.push('/');
-  //   }
-  // }, [countdown, router]);
 
   return (
     <>
