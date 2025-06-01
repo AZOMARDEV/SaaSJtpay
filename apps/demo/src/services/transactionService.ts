@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { TransactionResponse } from '@/types/subscription';
+import { TransactionResponse } from '@/types/transaction';
 
 // Create an axios instance for transaction API
 const transactionApi = axios.create({
