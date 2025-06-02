@@ -41,4 +41,16 @@ export interface SubscriptionResponse {
   status: string | null;
 }
 
-
+export interface TransactionResponse {
+  id: number;
+  reference: string;
+  transactionReference: string;
+  amount: number;
+  currency: string;
+  status: string;
+  paymentProcessor: string;
+  cardLastFour: string;
+  processedAt: string;
+  createdAt: string;
+  externalTransactionId: string;
+}

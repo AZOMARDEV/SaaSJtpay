@@ -1,13 +1,27 @@
+import { useState } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 import Layout from '@/components/layout/Layout';
 import Container from '@/components/ui/Container';
+import Button from '@/components/ui/Button';
 import { useSession } from 'next-auth/react';
 
 export default function PaymentSuccess() {
   const router = useRouter();
   const { data: session } = useSession();
   const { reference, amount, plan } = router.query;
+  const [downloadingInvoice, setDownloadingInvoice] = useState(false);
+
+  // Handle view all transactions action
+  const handleViewTransactions = () => {
+    if (!session?.user?.email) {
+      alert('Vous devez être connecté pour voir vos transactions');
+      return;
+    }
+
+    // Navigate to transactions page
+    router.push('/transactions');
+  };
 
   return (
     <>
@@ -79,19 +93,54 @@ export default function PaymentSuccess() {
                 </div>
               )}
 
-              {/* <div className="mt-8">
-                <p className="text-sm text-gray-500">
-                  Vous serez redirigé vers la page d'accueil dans {countdown} seconde{countdown !== 1 ? 's' : ''}.
-                </p>
-                <div className="mt-6 flex justify-center space-x-4">
-                  <Button href="/" variant="primary">
-                    Retour à l'accueil
-                  </Button>
-                  <Button href="/#memberships" variant="outline">
-                    Voir les abonnements
-                  </Button>
-                </div>
-              </div> */}
+              {/* Action Buttons */}
+              <div className="mt-8 space-y-4 sm:space-y-0 sm:space-x-4 sm:flex sm:justify-center">
+                <Button
+                  variant="primary"
+                  className="w-full sm:w-auto bg-red-600 hover:bg-red-700 focus:ring-red-500"
+                  disabled={downloadingInvoice}
+                >
+                  <>
+                    <svg
+                      className="mr-2 h-4 w-4"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
+                    </svg>
+                    Télécharger la facture
+                  </>
+                </Button>
+
+                <Button
+                  onClick={handleViewTransactions}
+                  variant="outline"
+                  className="w-full sm:w-auto border-red-600 text-red-600 hover:bg-red-50 focus:ring-red-500"
+                >
+                  <svg
+                    className="mr-2 h-4 w-4"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
+                    />
+                  </svg>
+                  Voir toutes les transactions
+                </Button>
+              </div>
             </div>
           </Container>
         </div>
